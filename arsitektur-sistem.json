@@ -1,0 +1,136 @@
+﻿{
+  "schema_version": "1.0.0",
+  "project": "Ruang",
+  "document_type": "Rancangan arsitektur; bukan bukti implementasi kontrol yang diusulkan",
+  "language": "id",
+  "scope": {
+    "current": "Mission control lokal satu operator; data operasional Codex dibaca tanpa dimodifikasi. Pengaturan akses aplikasi tetap dapat ditulis.",
+    "stack": { "frontend": ["React 19", "Vite 7", "TypeScript"], "backend": ["Node.js", "Express 5", "TypeScript"] },
+    "evidence": ["package.json", "server/index.ts", "server/codex-provider.ts", "server/mission-control.ts", "server/access.ts", "server/profile-lock.ts", "server/privacy.ts", "README.md", "demo-fitur.json"],
+    "request_flow_target": ["Pembatasan request dan pemeriksaan origin/host", "Autentikasi sesi bila kode akses aktif", "Validasi DTO", "Provider snapshot", "Normalisasi dan cache internal", "Otorisasi serta redaksi salinan snapshot per request", "Serialisasi DTO publik"]
+  },
+  "backend_modules": [
+    {
+      "id": "api",
+      "status": "existing_routes_refactor_proposed",
+      "responsibilities": ["Pisahkan controller dari pengambilan data", "Validasi parameter dan bentuk respons", "Terapkan autentikasi dan otorisasi sebelum respons dikirim"],
+      "interfaces": {
+        "current_get_routes": ["/api/runtime", "/api/tasks", "/api/tasks/:id", "/api/calendar", "/api/activity", "/api/knowledge", "/api/office", "/api/channels", "/api/logs", "/api/command-log", "/api/usage", "/api/dashboard", "/api/memory", "/api/folders"],
+        "input_target": { "task_id": "String tidak kosong dengan panjang maksimum 128 karakter; format final mengikuti ID sumber", "usage_days": "Integer 1..365; default 7 hanya bila parameter tidak dikirim", "json_body": "Skema per endpoint; tolak properti tak dikenal dan batasi ukuran" },
+        "output_target": "DTO publik dengan fetchedAt ISO-8601, availability dan provenance per sumber; bentuk tambahan ini usulan, perlu sinkronisasi tipe frontend",
+        "errors_target": { "400": "Input salah", "401": "Sesi akses diperlukan", "403": "Operasi dilarang", "404": "Objek tidak ditemukan atau disembunyikan", "429": "Batas percobaan tercapai", "503": "Sumber data tidak tersedia" }
+      },
+      "dependencies": ["codex_provider", "snapshot_pipeline", "access_privacy", "audit_health"],
+      "gaps": ["days saat ini dikonversi dengan Number(...) || 7 tanpa batas rentang", "Rute data langsung mengirim snapshot provider"]
+    },
+    {
+      "id": "codex_provider",
+      "status": "implemented_with_fallbacks",
+      "responsibilities": ["Baca SQLite Codex dan konfigurasi kru dari lokasi server yang dipercaya", "Petakan sumber ke tipe snapshot mission-control", "Tutup koneksi setelah pembacaan; jangan mengubah skema atau data Codex"],
+      "interfaces": {
+        "exports": ["getCodexRuntime", "getCodexTasks", "getCodexOffice", "getCodexUsage", "getCodexLogs", "getCodexActivity", "getCodexCalendar"],
+        "outputs": ["RuntimeSnapshot", "TaskBoardSnapshot", "OfficeSnapshot", "UsageSnapshot", "LogsSnapshot", "ActivitySnapshot", "CalendarSnapshot"],
+        "source_contract": "DatabaseSync dengan readOnly: true; query parameter untuk lookup thread; nama file berasal dari kode server"
+      },
+      "dependencies": [],
+      "external_dependencies": ["node:sqlite", "node:fs", "node:path", "node:os", "server/mission-control.ts", "database.operational_sources"],
+      "gaps": ["Pembacaan sinkron dapat memblokir event loop", "Kegagalan sumber sering ditangkap tanpa status kegagalan eksplisit", "Nama assignee hasil heuristik perlu dipetakan ke ID agen stabil sebelum aturan privasi digunakan"]
+    },
+    {
+      "id": "snapshot_pipeline",
+      "status": "proposed_using_existing_types_and_redactors",
+      "responsibilities": ["Normalisasi tipe dan validasi data sumber", "Bedakan hasil terukur, fallback, stub, dan sumber gagal", "Cache snapshot internal dengan TTL terbatas dan deduplikasi pembacaan", "Redaksi salinan per request tanpa memutasi cache bersama"],
+      "interfaces": {
+        "input": "Snapshot bertipe dari codex_provider",
+        "output": "DTO publik yang telah disaring menurut Privacy",
+        "availability_target": ["available", "unavailable", "partial"],
+        "provenance_target": { "kind": "measured | configured | fallback | stub", "source": "Alias sumber tanpa jalur absolut", "observedAt": "Waktu observasi atau null bila tidak diketahui" },
+        "cache_target": "TTL awal 2 detik, batas ukuran dan invalidasi saat sumber berubah; jangan cache respons final lintas sesi"
+      },
+      "dependencies": ["access_privacy"],
+      "gaps": ["Cache dan kontrak provenance di atas belum merupakan implementasi aktif", "Status available dengan array kosong saat ini tidak selalu membuktikan pembacaan berhasil"]
+    },
+    {
+      "id": "access_privacy",
+      "status": "access_implemented_privacy_integration_missing",
+      "responsibilities": ["Kelola kode akses opsional dan cookie sesi bertanda tangan", "Kelola PIN serta status buka-kunci agen", "Putuskan visibilitas setiap objek dan metadata turunannya"],
+      "interfaces": {
+        "current_access_routes": ["GET /api/access", "POST /api/access/unlock", "POST /api/access/lock", "POST /api/access/code", "POST /api/access/disable"],
+        "current_profile_routes": ["GET /api/profile-lock", "POST /api/profile-lock/setup", "POST /api/profile-lock/update", "POST /api/profile-lock/disable", "POST /api/profile-lock/unlock", "POST /api/profile-lock/lock"],
+        "internal": "installAccess(app); installProfileLock(app) mengembalikan fungsi privacy(request); redactor berada di server/privacy.ts",
+        "target": "Controller memakai hasil privacy(request) untuk semua respons yang memuat atau menurunkan data agen"
+      },
+      "dependencies": [],
+      "external_dependencies": ["node:crypto", "Penyimpanan konfigurasi Ruang"],
+      "gaps": ["server/index.ts mengabaikan fungsi privacy hasil installProfileLock", "Redactor lama memakai identitas Hermes default; perlu adaptasi ke ID Codex, tidak cukup sekadar memasang fungsi"]
+    },
+    {
+      "id": "audit_health",
+      "status": "health_implemented_audit_proposed",
+      "responsibilities": ["Laporkan liveness tanpa data pribadi", "Tambahkan readiness sumber secara terpisah", "Catat perubahan akses dan penolakan keamanan dengan data minimal"],
+      "interfaces": { "current": ["GET /api/health", "GET /api/command-log"], "audit_event_target": ["timestamp", "requestId", "eventType", "actorAlias", "resourceAlias", "outcome"] },
+      "dependencies": [],
+      "gaps": ["command-log saat ini selalu kosong dan bukan audit aktif", "Statistik commands pada dashboard adalah nilai tetap; jangan dibaca sebagai metrik audit nyata"],
+      "audit_storage_target": "Log lokal terpisah dengan izin OS ketat, rotasi dan retensi awal 7 hari; kebijakan final belum disetujui"
+    }
+  ],
+  "database": {
+    "decision": "Jangan menambah database aplikasi untuk mission control; SQLite Codex tetap sumber eksternal baca-saja",
+    "operational_sources": [
+      { "id": "thread_history", "location_alias": "CODEX_HOME/thread_history_1.sqlite", "access": "read_only", "observed_tables": { "thread_turns": ["thread_id", "turn_id", "status", "started_at"] } },
+      { "id": "state", "location_alias": "CODEX_HOME/state_5.sqlite", "access": "read_only", "observed_tables": { "threads": ["id", "title", "tokens_used", "model", "cwd", "updated_at_ms"] } },
+      { "id": "logs", "location_alias": "CODEX_HOME/logs_2.sqlite", "access": "read_only", "observed_tables": { "logs": ["id", "level", "feedback_log_body"] } },
+      { "id": "crew", "location_alias": "server/crew-config.json dan server/crew-state.json", "access": "read_only_by_provider", "entities": ["AgentConfig", "OfficeStation"] }
+    ],
+    "source_schema_policy": "Daftar kolom berasal dari query provider, bukan introspeksi database. Jangan menjalankan migrasi pada sumber Codex; tangani perubahan versi sebagai unavailable.",
+    "current_relations": [
+      { "from": "thread_turns.thread_id", "to": "threads.id", "cardinality": "many_to_one", "enforcement": "Relasi logis lintas file; foreign key tidak diverifikasi" },
+      { "from": "AgentConfig.id", "to": "OfficeStation.id", "cardinality": "one_to_zero_or_one", "enforcement": "Kontrak target validasi berkas; konsistensi sumber belum dijamin" },
+      { "from": "Task.assignee", "to": "AgentConfig.id", "cardinality": "many_to_one", "enforcement": "Usulan mapping identitas; provider saat ini menggunakan label peran" }
+    ],
+    "application_configuration": { "purpose": "Hash kode akses, konfigurasi kunci profil, dan material penandatangan sesi", "storage": "Direktori konfigurasi Ruang, terpisah dari Codex", "access": "read_write_by_security_module_only", "protection": "Izin OS terbatas; jangan sertakan nilai dalam DTO, log, atau repositori" },
+    "collaboration_future": {
+      "status": "conditional_not_implemented",
+      "activation": "Hanya setelah cakupan fitur dan persistensi disetujui",
+      "engine_options": { "local_single_operator": "SQLite aplikasi terpisah", "multi_user_service": "PostgreSQL" },
+      "entities": {
+        "User": { "pk": "id", "fields": ["display_name", "identity_subject UNIQUE", "created_at"] },
+        "Room": { "pk": "id", "fields": ["name", "capacity CHECK > 0"] },
+        "Membership": { "pk": ["user_id", "room_id"], "fields": ["role: owner|member|viewer", "status: active|revoked"], "fk": { "user_id": "User.id", "room_id": "Room.id" } },
+        "Message": { "pk": "id", "fields": ["body", "created_at"], "fk": { "sender_id": "User.id", "room_id": "Room.id" } },
+        "Desk": { "pk": "id", "fields": ["label"], "fk": { "room_id": "Room.id" } },
+        "Booking": { "pk": "id", "fields": ["starts_at", "ends_at", "status: active|cancelled", "CHECK starts_at < ends_at"], "fk": { "user_id": "User.id", "desk_id": "Desk.id" } }
+      },
+      "relations": ["User M:N Room melalui Membership", "Room 1:N Message", "User 1:N Message", "Room 1:N Desk", "Desk 1:N Booking", "User 1:N Booking"],
+      "integrity": ["Pesan dan booking memerlukan Membership active pada Room terkait", "Simpan waktu UTC; interval booking setengah terbuka [starts_at, ends_at)", "Tolak booking active yang saling tumpang tindih untuk desk_id yang sama", "PostgreSQL: exclusion constraint pada desk_id dan rentang waktu; SQLite: transaksi BEGIN IMMEDIATE disertai pemeriksaan overlap dan foreign_keys=ON", "Indeks pesan pada room_id, created_at dan booking pada desk_id, starts_at", "Migrasi, backup, pemulihan, retensi pesan dan kebijakan penghapusan wajib ditetapkan sebelum aktivasi"],
+      "screen_sharing": "Belum dirancang rinci; memerlukan persetujuan pengguna, signaling berotorisasi dan kebijakan sesi. Jangan simpan rekaman atau token media secara default."
+    }
+  },
+  "security": {
+    "trust_boundary": "Browser tidak dipercaya; hanya backend boleh membaca sumber lokal. Loopback bukan pengganti otorisasi.",
+    "authentication": {
+      "current": "Kode akses opsional; hash scrypt, sesi bertanda tangan, masa sesi 12 jam atau remember 7 hari; perubahan kode mengganti secret sesi",
+      "flow": ["Browser meminta status akses", "Jika aktif, kirim kode ke endpoint unlock", "Server memverifikasi hash dan menerbitkan cookie bertanda tangan", "Middleware memeriksa sesi untuk API terlindungi", "PIN agen memberi izin visibilitas tambahan, bukan identitas pengguna baru"],
+      "public_routes": ["GET /api/health", "Rute akses yang diperlukan untuk status dan pembukaan sesi; setiap operasi tetap harus memeriksa prasyaratnya"],
+      "target": ["Cookie HttpOnly dan SameSite ketat, path terbatas yang sesuai; Secure bila memakai HTTPS", "Throttle autentikasi dan PIN", "Fail closed jika konfigurasi keamanan rusak", "Validasi Origin dan Host pada request yang mengubah state untuk mencegah CSRF dan DNS rebinding"]
+    },
+    "authorization": {
+      "model": "Operator lokal dengan visibilitas per agen; RBAC multi-pengguna belum diterapkan",
+      "target_rules": ["Hitung kebijakan setiap request; deny by default untuk identitas agen yang tidak dapat dipetakan", "Saring task detail, daftar, office, runtime, logs, activity, usage dan dashboard termasuk agregat yang membocorkan aktivitas", "Jangan mengandalkan penyembunyian UI", "Status profil terkunci hanya boleh mengungkap metadata minimum yang disetujui", "Fitur kolaborasi kelak memeriksa Membership pada setiap akses objek dan setiap koneksi signaling"],
+      "release_blocker": "Sambungkan kebijakan privasi dan uji mapping ID Codex sebelum menganggap kunci agen melindungi API"
+    },
+    "input_validation": ["Gunakan skema DTO runtime; TypeScript saja tidak memvalidasi request atau JSON berkas", "Batasi string, array, kedalaman, ukuran body dan hasil query; target body maksimum 4 KiB untuk endpoint pengaturan", "Gunakan parameter SQL; jangan interpolasi input ke SQL, shell atau jalur berkas", "Jangan menerima jalur sumber bebas dari browser"],
+    "data_minimization": ["Redaksi secret, token, judul sensitif, isi log dan jalur absolut sebelum respons", "Pertahankan Cache-Control: no-store untuk API", "Jangan catat cookie, PIN, kode akses atau isi pesan; sanitasi error sebelum log", "Jangan kirim snapshot mentah ketika kebijakan gagal dihitung"],
+    "secrets": ["Tidak ada kredensial nyata dalam dokumen ini", "Material sesi dibuat dengan generator kriptografis dan disimpan di luar repositori", "Gunakan ACL Windows atau izin POSIX yang setara; mode POSIX saja tidak menjamin ACL Windows", "Rotasi secret membatalkan sesi terkait; backup konfigurasi harus terlindungi"],
+    "deployment": ["Pertahankan bind 127.0.0.1", "Jangan membuka akses jaringan sebelum autentikasi wajib, TLS, pembatasan origin dan model pengguna tersedia", "Jangan menjalankan backend dengan hak administrator", "Batasi izin baca ke sumber yang diperlukan dan izin tulis ke konfigurasi/audit Ruang"],
+    "verification_target": ["Agen terkunci tidak bocor melalui daftar, detail, agregat atau cache antar request", "Input tidak valid ditolak, termasuk days negatif, pecahan dan terlalu besar", "Sumber gagal menghasilkan unavailable dan tidak disamarkan sebagai nol terukur", "Tidak ada operasi tulis ke database Codex", "Audit tidak menyimpan rahasia", "Uji otorisasi lintas ruang dan booking konkuren sebelum kolaborasi diaktifkan"]
+  },
+  "assumptions": [
+    { "id": "A1", "status": "observed_conflict", "statement": "README mendeskripsikan Hermes/OpenCode, tetapi server aktif memakai Codex", "decision": "Gunakan server/index.ts sebagai acuan alur aktif; migrasi dokumentasi terpisah" },
+    { "id": "A2", "status": "unconfirmed_scope", "statement": "Chat, berbagi layar dan booking di demo-fitur.json bukan bukti API berjalan", "decision": "Entitas kolaborasi adalah rancangan opsional; jangan membuat tabel atau endpoint pada tugas dokumentasi ini" },
+    { "id": "A3", "status": "compatibility_unresolved", "statement": "package.json menyatakan Node >=20, sedangkan provider mengimpor node:sqlite", "decision": "Pilih versi Node yang mendukung node:sqlite dan uji build/runtime, atau gunakan adapter alternatif; batas versi belum diubah", "research_note": "Riset yang diberikan menyebut node:sqlite mulai Node 22.5; versi minimum operasional perlu verifikasi tersendiri", "reference": "https://nodejs.org/api/sqlite.html" },
+    { "id": "A4", "status": "proposed_not_implemented", "statement": "TTL, batas days, provenance tambahan, audit dan kontrol target adalah rekomendasi", "decision": "Implementasi serta perubahan kontrak frontend memerlukan pekerjaan terpisah" },
+    { "id": "A5", "status": "external_schema_unverified", "statement": "Skema SQLite disimpulkan dari query kode; isi database pribadi tidak diperiksa", "decision": "Lakukan pemeriksaan kompatibilitas sumber saat runtime tanpa migrasi" },
+    { "id": "A6", "status": "data_quality_gap", "statement": "Knowledge, memory, folders, command-log dan sebagian dashboard memakai stub atau nilai tetap; konfigurasi kru juga memiliki fallback", "decision": "Tampilkan asal dan ketersediaan data secara eksplisit sebelum angka dipakai sebagai metrik" }
+  ]
+}

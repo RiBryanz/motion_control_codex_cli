@@ -1,0 +1,49 @@
+{
+    "agents":  [
+                   {
+                       "id":  "codex-lead",
+                       "name":  "Lead Architect",
+                       "profile":  "coarena",
+                       "sandbox":  "read-only",
+                       "seat":  1,
+                       "model":  "gpt-6-luna",
+                       "role":  "Planner \u0026 Orchestrator"
+                   },
+                   {
+                       "id":  "codex-researcher",
+                       "name":  "Tech Researcher",
+                       "profile":  "dahl",
+                       "sandbox":  "read-only",
+                       "seat":  2,
+                       "model":  "deepseek-ai/DeepSeek-V4-Flash-0731",
+                       "role":  "Analyst \u0026 Investigator"
+                   },
+                   {
+                       "id":  "codex-dev",
+                       "name":  "Senior Developer",
+                       "profile":  "",
+                       "sandbox":  "workspace-write",
+                       "seat":  3,
+                       "model":  "gpt-6.1-sol",
+                       "role":  "Code Executor"
+                   },
+                   {
+                       "id":  "codex-reviewer",
+                       "name":  "Code Reviewer",
+                       "profile":  "tokenlab",
+                       "sandbox":  "read-only",
+                       "seat":  4,
+                       "model":  "DeepSeek-V4-Flash",
+                       "role":  "Quality \u0026 Security"
+                   },
+                   {
+                       "id":  "codex-qa",
+                       "name":  "QA Engineer",
+                       "profile":  "numes",
+                       "sandbox":  "workspace-write",
+                       "seat":  5,
+                       "model":  "nvidia/nemotron-3-ultra-550b-a55b:free",
+                       "role":  "Tester \u0026 Verification"
+                   }
+               ]
+}

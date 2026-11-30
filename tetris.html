@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tetris</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101625;color:#edf4ff;font:16px system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:20px}main{width:min(100%,650px)}h1{margin:0 0 16px;letter-spacing:6px}.layout{display:grid;grid-template-columns:minmax(0,320px) minmax(150px,1fr);gap:24px}.board{position:relative}canvas{display:block;background:#080e1a;border:1px solid #34435b;border-radius:6px}#board{width:100%;height:auto;aspect-ratio:1/2}#next{width:140px;height:120px;max-width:100%}aside{display:flex;flex-direction:column;gap:16px}dl{margin:0}dt{color:#9facbf;font-size:13px}dd{margin:2px 0 12px;font-size:26px;font-weight:700}h2{font-size:14px;color:#9facbf;margin:0 0 8px}p{line-height:1.7;font-size:14px;color:#bac8dc}button{background:#53e0c0;color:#08251f;border:0;border-radius:6px;padding:12px;font:inherit;font-weight:700;cursor:pointer}button:focus-visible{outline:3px solid white;outline-offset:3px}#message{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;background:#080e1ade;padding:20px;font-size:24px;font-weight:bold;white-space:pre-line}.touch{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.touch button{flex:1;min-width:45px}@media(max-width:450px){body{padding:12px}.layout{gap:12px;grid-template-columns:minmax(0,1fr) 120px}p{font-size:12px}dd{font-size:22px}}
+</style>
+<main>
+<h1>TETRIS</h1>
+<div class="layout">
+<div class="board"><canvas id="board" width="300" height="600" aria-label="Papan Tetris 10 kolom dan 20 baris"></canvas><div id="message" role="status" aria-live="polite"></div></div>
+<aside><dl><dt>SKOR</dt><dd id="score">0</dd><dt>LEVEL</dt><dd id="level">1</dd><dt>BARIS</dt><dd id="lines">0</dd></dl><div><h2>BERIKUTNYA</h2><canvas id="next" width="140" height="120" aria-label="Bidak berikutnya"></canvas></div><button id="restart">Mulai ulang</button><p>← → Geser<br>↑ Putar<br>↓ Turun (+1)<br>Spasi Jatuh (+2/sel)<br>Enter Mulai ulang<br><br>Level naik setiap 10 baris.</p></aside>
+</div>
+<div class="touch" aria-label="Kontrol sentuh"><button data-action="left" aria-label="Kiri">←</button><button data-action="rotate" aria-label="Putar">↻</button><button data-action="right" aria-label="Kanan">→</button><button data-action="down" aria-label="Turun">↓</button><button data-action="drop">Jatuh</button></div>
+</main>
+<script>
+'use strict';
+const COLS=10, ROWS=20;
+const SHAPES={I:[[1,1,1,1]],O:[[1,1],[1,1]],T:[[0,1,0],[1,1,1]],S:[[0,1,1],[1,1,0]],Z:[[1,1,0],[0,1,1]],J:[[1,0,0],[1,1,1]],L:[[0,0,1],[1,1,1]]};
+const COLORS={I:'#54d9ed',O:'#f5d45f',T:'#ba8bf5',S:'#69d99b',Z:'#fa768b',J:'#729eff',L:'#ffa665'};
+const canvas=document.getElementById('board'),ctx=canvas.getContext('2d');
+const preview=document.getElementById('next'),pctx=preview.getContext('2d');
+const scoreEl=document.getElementById('score'),levelEl=document.getElementById('level'),linesEl=document.getElementById('lines'),message=document.getElementById('message');
+let board,active,next,bag,score,level,lines,status='ready',elapsed=0,lastTime=0;
+function collides(grid,matrix,x,y){
+ return matrix.some((row,dy)=>row.some((cell,dx)=>cell&&(x+dx<0||x+dx>=COLS||y+dy<0||y+dy>=ROWS||grid[y+dy][x+dx])));
+}
+function createPiece(){
+ if(!bag.length){bag=Object.keys(SHAPES);for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}}
+ const type=bag.pop(),matrix=SHAPES[type].map(row=>row.slice());
+ return {type,matrix,x:Math.floor((COLS-matrix[0].length)/2),y:0};
+}
+function updateStatus(){scoreEl.textContent=score;levelEl.textContent=level;linesEl.textContent=lines;}
+function initialize(){board=Array.from({length:ROWS},()=>Array(COLS).fill(0));bag=[];score=0;level=1;lines=0;elapsed=0;lastTime=0;status='playing';active=createPiece();next=createPiece();message.style.display='none';updateStatus();}
+function move(dx,dy){if(collides(board,active.matrix,active.x+dx,active.y+dy))return false;active.x+=dx;active.y+=dy;return true;}
+function rotate(){if(active.type==='O')return;const rotated=active.matrix[0].map((_,x)=>active.matrix.map(row=>row[x]).reverse());if(!collides(board,rotated,active.x,active.y))active.matrix=rotated;}
+function clearLines(){const remaining=board.filter(row=>!row.every(Boolean));const count=ROWS-remaining.length;if(count){score+=[0,100,300,500,800][count]*level;lines+=count;level=1+Math.floor(lines/10);board=[...Array.from({length:count},()=>Array(COLS).fill(0)),...remaining];}}
+function lock(){active.matrix.forEach((row,dy)=>row.forEach((cell,dx)=>{if(cell)board[active.y+dy][active.x+dx]=active.type;}));clearLines();active=next;next=createPiece();elapsed=0;if(collides(board,active.matrix,active.x,active.y)){status='over';message.textContent='GAME OVER\nSkor: '+score+'\nEnter untuk mulai ulang';message.style.display='flex';}updateStatus();}
+function descend(manual=false){if(move(0,1)){if(manual){score++;updateStatus();}}else lock();elapsed=0;}
+function action(name){if(status!=='playing')return;if(name==='left')move(-1,0);if(name==='right')move(1,0);if(name==='rotate')rotate();if(name==='down')descend(true);if(name==='drop'){let distance=0;while(move(0,1))distance++;score+=distance*2;lock();}}
+function block(context,x,y,size,color){context.fillStyle=color;context.fillRect(x+1,y+1,size-2,size-2);context.fillStyle='#ffffff35';context.fillRect(x+2,y+2,size-4,3);}
+function draw(){ctx.clearRect(0,0,canvas.width,canvas.height);const size=canvas.width/COLS;ctx.strokeStyle='#192338';ctx.lineWidth=1;for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){ctx.strokeRect(x*size,y*size,size,size);if(board[y][x])block(ctx,x*size,y*size,size,COLORS[board[y][x]]);}if(status==='playing')active.matrix.forEach((row,dy)=>row.forEach((cell,dx)=>{if(cell)block(ctx,(active.x+dx)*size,(active.y+dy)*size,size,COLORS[active.type]);}));pctx.clearRect(0,0,preview.width,preview.height);const s=25,ox=(preview.width-next.matrix[0].length*s)/2,oy=(preview.height-next.matrix.length*s)/2;next.matrix.forEach((row,y)=>row.forEach((cell,x)=>{if(cell)block(pctx,ox+x*s,oy+y*s,s,COLORS[next.type]);}));}
+function frame(time){const delta=lastTime?Math.min(time-lastTime,100):0;lastTime=time;if(status==='playing'&&!document.hidden){elapsed+=delta;const interval=Math.max(50,800*Math.pow(.8,level-1));while(elapsed>=interval&&status==='playing'){elapsed-=interval;if(!move(0,1)){lock();break;}}}draw();requestAnimationFrame(frame);}
+const keys={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'rotate',ArrowDown:'down',Space:'drop'};
+let lastDown=-Infinity;
+document.addEventListener('keydown',event=>{if(keys[event.code]){event.preventDefault();if((event.code==='Space'||event.code==='ArrowUp')&&event.repeat)return;if(event.code==='ArrowDown'){const now=performance.now();if(now-lastDown<45)return;lastDown=now;}action(keys[event.code]);}else if(event.code==='Enter'&&event.target.tagName!=='BUTTON'){event.preventDefault();initialize();}});
+document.getElementById('restart').addEventListener('click',initialize);
+document.querySelectorAll('[data-action]').forEach(button=>button.addEventListener('click',()=>action(button.dataset.action)));
+document.addEventListener('visibilitychange',()=>{lastTime=0;elapsed=0;});
+initialize();requestAnimationFrame(frame);
+</script>
+</html>

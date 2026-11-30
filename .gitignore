@@ -14,3 +14,11 @@ coverage
 *.sqlite3
 *.log
 .DS_Store
+
+# Temp files & Codex runtime state
+_temp_prompt_*.txt
+*.sqlite-wal
+*.sqlite-shm
+.env
+.env.*
+dump.pm2

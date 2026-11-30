@@ -1,0 +1,64 @@
+{
+  "appName": "Ruang",
+  "version": "0.2.0",
+  "features": [
+    {
+      "id": "space-navigation",
+      "name": "Navigasi Ruang",
+      "description": "Menjelajahi kantor 3D berdasarkan peta lantai, posisi pengguna, dan titik tujuan.",
+      "category": "navigation",
+      "enabled": true,
+      "dependencies": []
+    },
+    {
+      "id": "avatar",
+      "name": "Avatar",
+      "description": "Menampilkan identitas, penampilan, posisi, dan status kehadiran pengguna di kantor 3D.",
+      "category": "identity",
+      "enabled": true,
+      "dependencies": []
+    },
+    {
+      "id": "meeting-room",
+      "name": "Ruang Rapat",
+      "description": "Memasuki ruang rapat virtual dengan data ruang, kapasitas, peserta, dan sesi rapat.",
+      "category": "collaboration",
+      "enabled": true,
+      "dependencies": [
+        "space-navigation",
+        "avatar"
+      ]
+    },
+    {
+      "id": "chat",
+      "name": "Chat",
+      "description": "Mengirim pesan teks antar pengguna atau kanal ruang dengan data pengirim, isi pesan, dan waktu pengiriman.",
+      "category": "communication",
+      "enabled": true,
+      "dependencies": [
+        "avatar"
+      ]
+    },
+    {
+      "id": "screen-sharing",
+      "name": "Berbagi Layar",
+      "description": "Membagikan layar dalam sesi rapat aktif dengan data penyaji, sumber layar, izin, dan status siaran.",
+      "category": "collaboration",
+      "enabled": true,
+      "dependencies": [
+        "meeting-room"
+      ]
+    },
+    {
+      "id": "desk-booking",
+      "name": "Pemesanan Meja",
+      "description": "Memesan meja pada peta kantor berdasarkan ID meja, pengguna, slot waktu, dan status ketersediaan tanpa benturan jadwal.",
+      "category": "resource-management",
+      "enabled": true,
+      "dependencies": [
+        "space-navigation",
+        "avatar"
+      ]
+    }
+  ]
+}
