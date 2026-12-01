@@ -1,84 +1,35 @@
 {
-  "stations": [
-    {
-      "id": "codex-lead",
-      "name": "Lead Architect",
-      "role": "Planner & Orchestrator",
+  "updatedAt": "2026-12-01T18:08:59.448Z",
+  "agents": {
+    "codex-lead": {
+      "state": "Idle",
       "room": "Lounge",
-      "roomPosition": "couch-1",
-      "state": "Idle",
-      "currentTask": "Standby in Lounge",
-      "recentActivity": "Idle",
-      "activity": "",
-      "seat": 1,
-      "provenance": "coarena:gpt-6-luna",
-      "freshness": "2026-11-30T09:20:00.244Z"
+      "currentTask": "Done: Planning Bakery Cafe Website architecture & division tasks",
+      "updatedAt": "2026-12-01T18:08:59.448Z"
     },
-    {
-      "id": "codex-researcher",
-      "name": "Tech Researcher",
-      "role": "Analyst & Investigator",
+    "codex-researcher": {
+      "state": "Idle",
       "room": "Lounge",
-      "roomPosition": "couch-2",
-      "state": "Idle",
-      "currentTask": "Standby in Lounge",
-      "recentActivity": "Idle",
-      "activity": "",
-      "seat": 2,
-      "provenance": "dahl:deepseek-ai/DeepSeek-V4-Flash-0731",
-      "freshness": "2026-11-30T09:20:00.244Z"
+      "currentTask": "Done: Researching warm bakery color palette, typography & menu data",
+      "updatedAt": "2026-12-01T18:08:59.448Z"
     },
-    {
-      "id": "codex-dev",
-      "name": "Senior Developer",
-      "role": "Code Executor",
+    "codex-dev": {
+      "state": "Idle",
       "room": "Lounge",
-      "roomPosition": "couch-3",
-      "state": "Idle",
-      "currentTask": "Standby in Lounge",
-      "recentActivity": "Idle",
-      "activity": "",
-      "seat": 3,
-      "provenance": "default:gpt-6.1-sol",
-      "freshness": "2026-11-30T09:20:00.244Z"
+      "currentTask": "Done: Building standalone responsive bakery.html cafe website",
+      "updatedAt": "2026-12-01T18:08:59.448Z"
     },
-    {
-      "id": "codex-reviewer",
-      "name": "Code Reviewer",
-      "role": "Quality & Security",
+    "codex-reviewer": {
+      "state": "Idle",
       "room": "Lounge",
-      "roomPosition": "couch-4",
-      "state": "Idle",
-      "currentTask": "Standby in Lounge",
-      "recentActivity": "Idle",
-      "activity": "",
-      "seat": 4,
-      "provenance": "tokenlab:DeepSeek-V4-Flash",
-      "freshness": "2026-11-30T09:20:00.244Z"
+      "currentTask": "Done: Auditing bakery.html UI/UX, responsiveness & feature completeness",
+      "updatedAt": "2026-12-01T18:08:59.448Z"
     },
-    {
-      "id": "codex-qa",
-      "name": "QA Engineer",
-      "role": "Tester & Verification",
-      "room": "Workspace",
-      "roomPosition": "desk-5",
+    "codex-qa": {
       "state": "Idle",
-      "currentTask": "Tugas selesai",
-      "recentActivity": "QA Engineer is idle on Tugas selesai",
-      "activity": "QA Engineer executing task",
-      "seat": 5,
-      "provenance": "numes:nvidia/nemotron-3-ultra-550b-a55b:free",
-      "freshness": "2026-11-30T09:20:00.244Z"
+      "room": "Lounge",
+      "currentTask": "Done: Verifying bakery.html deliverable and interactive ordering flow",
+      "updatedAt": "2026-12-01T18:08:59.448Z"
     }
-  ],
-  "summary": {
-    "declared": 5,
-    "active": 0,
-    "idle": 5,
-    "offline": 0,
-    "unknown": 0,
-    "gatewaysReachable": 5,
-    "gatewaysDeclared": 5
-  },
-  "fetchedAt": "2026-11-30T09:20:00.244Z"
+  }
 }

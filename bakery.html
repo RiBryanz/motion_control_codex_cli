@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maison Miel · Artisan Bakery & Specialty Coffee</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #FDFBF7;
+      --bg-card: #FFFFFF;
+      --bg-warm: #F7EFE5;
+      --caramel-primary: #C68B59;
+      --caramel-hover: #AF7343;
+      --espresso: #2D1E18;
+      --terracotta: #C2593F;
+      --text-main: #3C2A21;
+      --text-muted: #7E6E65;
+      --border-color: #EEDFCF;
+      --shadow-sm: 0 4px 12px rgba(45, 30, 24, 0.05);
+      --shadow-md: 0 10px 25px rgba(45, 30, 24, 0.08);
+      --shadow-lg: 0 16px 36px rgba(45, 30, 24, 0.12);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-full: 9999px;
+      --transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--text-main);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, h4 {
+      font-family: 'Playfair Display', serif;
+      color: var(--espresso);
+      font-weight: 700;
+    }
+    a { text-decoration: none; color: inherit; }
+    img { max-width: 100%; height: auto; display: block; object-fit: cover; }
+    button { font-family: inherit; cursor: pointer; border: none; outline: none; }
+    .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+    .navbar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(253, 251, 247, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 16px 0;
+    }
+    .nav-container { display: flex; justify-content: space-between; align-items: center; }
+    .brand-logo { font-size: 1.5rem; font-family: 'Playfair Display', serif; font-weight: 700; color: var(--espresso); }
+    .brand-logo span { color: var(--caramel-primary); }
+    .nav-links { display: flex; gap: 28px; list-style: none; align-items: center; }
+    .nav-links a { font-weight: 500; font-size: 0.95rem; color: var(--text-main); transition: var(--transition); }
+    .nav-links a:hover { color: var(--caramel-primary); }
+    .cart-btn {
+      background: var(--bg-warm); color: var(--espresso);
+      padding: 10px 18px; border-radius: var(--radius-full);
+      font-weight: 600; font-size: 0.9rem;
+      display: flex; align-items: center; gap: 8px;
+      border: 1px solid var(--border-color);
+      transition: var(--transition);
+    }
+    .cart-btn:hover { background: var(--caramel-primary); color: white; border-color: var(--caramel-primary); }
+    .cart-badge {
+      background: var(--terracotta); color: white;
+      font-size: 0.75rem; width: 20px; height: 20px;
+      border-radius: 50%; display: inline-flex;
+      align-items: center; justify-content: center; font-weight: 700;
+    }
+    .hero { padding: 70px 0 60px; background: radial-gradient(circle at top right, rgba(198, 139, 89, 0.12), transparent 60%); }
+    .hero-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px;
+      background: var(--bg-warm); color: var(--caramel-primary);
+      border-radius: var(--radius-full); font-size: 0.85rem; font-weight: 600;
+      margin-bottom: 18px; border: 1px solid var(--border-color);
+    }
+    .hero-title { font-size: 3.2rem; line-height: 1.15; margin-bottom: 20px; color: var(--espresso); }
+    .hero-title em { font-style: italic; color: var(--caramel-primary); }
+    .hero-desc { font-size: 1.1rem; color: var(--text-muted); margin-bottom: 32px; max-width: 520px; }
+    .hero-cta { display: flex; gap: 16px; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--caramel-primary); color: white;
+      padding: 14px 28px; border-radius: var(--radius-full);
+      font-weight: 600; font-size: 1rem;
+      box-shadow: 0 4px 14px rgba(198, 139, 89, 0.35);
+      transition: var(--transition);
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-primary:hover { background: var(--caramel-hover); transform: translateY(-2px); }
+    .btn-secondary {
+      background: transparent; color: var(--espresso);
+      border: 1.5px solid var(--border-color);
+      padding: 14px 28px; border-radius: var(--radius-full);
+      font-weight: 600; font-size: 1rem; transition: var(--transition);
+    }
+    .btn-secondary:hover { background: var(--bg-warm); border-color: var(--caramel-primary); color: var(--caramel-primary); }
+    .hero-image-wrap { position: relative; }
+    .hero-main-img { width: 100%; height: 480px; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
+    .hero-float-card {
+      position: absolute; bottom: -20px; left: -20px;
+      background: white; padding: 16px 20px;
+      border-radius: var(--radius-md); box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-color);
+      display: flex; align-items: center; gap: 14px;
+    }
+    .section { padding: 80px 0; }
+    .section-header { text-align: center; max-width: 650px; margin: 0 auto 50px; }
+    .section-tag { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(--caramel-primary); margin-bottom: 10px; display: block; }
+    .section-title { font-size: 2.3rem; margin-bottom: 14px; }
+    .section-desc { color: var(--text-muted); font-size: 1rem; }
+    .specials-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+    .special-card {
+      background: var(--bg-card); border-radius: var(--radius-md);
+      overflow: hidden; border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm); transition: var(--transition);
+      position: relative; display: flex; flex-direction: column;
+    }
+    .special-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-md); border-color: var(--caramel-primary); }
+    .card-badge-sale {
+      position: absolute; top: 14px; right: 14px;
+      background: var(--terracotta); color: white;
+      padding: 5px 12px; border-radius: var(--radius-full);
+      font-size: 0.75rem; font-weight: 700; z-index: 2;
+    }
+    .special-img { height: 220px; width: 100%; transition: var(--transition); }
+    .special-card:hover .special-img { transform: scale(1.04); }
+    .img-box { overflow: hidden; position: relative; }
+    .card-body { padding: 22px; display: flex; flex-direction: column; flex-grow: 1; }
+    .card-category { font-size: 0.8rem; font-weight: 600; color: var(--caramel-primary); text-transform: uppercase; margin-bottom: 6px; }
+    .card-title { font-size: 1.25rem; margin-bottom: 8px; }
+    .card-desc { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 18px; flex-grow: 1; }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 14px; border-top: 1px dashed var(--border-color); }
+    .old-price { font-size: 0.8rem; color: var(--text-muted); text-decoration: line-through; }
+    .current-price { font-size: 1.15rem; font-weight: 700; color: var(--espresso); }
+    .btn-add {
+      background: var(--bg-warm); color: var(--espresso);
+      padding: 8px 16px; border-radius: var(--radius-full);
+      font-weight: 600; font-size: 0.85rem; transition: var(--transition);
+      border: 1px solid var(--border-color);
+    }
+    .btn-add:hover { background: var(--caramel-primary); color: white; border-color: var(--caramel-primary); }
+    .menu-tabs { display: flex; justify-content: center; gap: 12px; margin-bottom: 40px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 10px 22px; border-radius: var(--radius-full);
+      background: var(--bg-card); border: 1px solid var(--border-color);
+      font-weight: 600; font-size: 0.9rem; color: var(--text-muted); transition: var(--transition);
+    }
+    .tab-btn.active, .tab-btn:hover { background: var(--caramel-primary); color: white; border-color: var(--caramel-primary); }
+    .menu-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+    .menu-item { background: white; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-color); box-shadow: var(--shadow-sm); transition: var(--transition); display: flex; flex-direction: column; }
+    .menu-item:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: var(--caramel-primary); }
+    .menu-item-img { height: 180px; width: 100%; }
+    .cake-section {
+      background: var(--bg-warm); border-radius: var(--radius-lg);
+      padding: 60px 40px; margin: 40px auto; border: 1px solid var(--border-color);
+    }
+    .cake-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; align-items: center; }
+    .cake-info h3 { font-size: 2rem; margin-bottom: 16px; }
+    .cake-info p { color: var(--text-muted); margin-bottom: 24px; }
+    .cake-features { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .cake-form { background: white; padding: 32px; border-radius: var(--radius-md); box-shadow: var(--shadow-md); border: 1px solid var(--border-color); }
+    .form-group { margin-bottom: 18px; }
+    .form-label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--espresso); }
+    .form-control, .form-select {
+      width: 100%; padding: 12px 14px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color); font-family: inherit; font-size: 0.9rem;
+      outline: none; transition: var(--transition); background: var(--bg-cream);
+    }
+    .form-control:focus, .form-select:focus { border-color: var(--caramel-primary); background: white; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .gallery-item { border-radius: var(--radius-md); overflow: hidden; height: 260px; box-shadow: var(--shadow-sm); }
+    .gallery-item img { width: 100%; height: 100%; transition: transform 0.5s ease; }
+    .gallery-item:hover img { transform: scale(1.08); }
+    .reviews-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+    .review-card { background: white; padding: 28px; border-radius: var(--radius-md); border: 1px solid var(--border-color); box-shadow: var(--shadow-sm); }
+    .stars { color: #E5A93C; font-size: 1.1rem; margin-bottom: 12px; }
+    .review-text { font-style: italic; color: var(--text-main); margin-bottom: 18px; font-size: 0.95rem; }
+    .reviewer { display: flex; align-items: center; gap: 12px; }
+    .reviewer-avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--bg-warm); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--caramel-primary); }
+    .footer { background: var(--espresso); color: #E8DCCF; padding: 70px 0 30px; margin-top: 60px; }
+    .footer-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 50px; }
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem; }
+    .footer-bottom { text-align: center; padding-top: 30px; border-top: 1px solid rgba(255, 255, 255, 0.1); font-size: 0.85rem; color: #A39082; }
+    .cart-drawer-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; opacity: 0; visibility: hidden; transition: var(--transition); }
+    .cart-drawer-overlay.active { opacity: 1; visibility: visible; }
+    .cart-drawer { position: fixed; top: 0; right: -420px; width: 100%; max-width: 400px; height: 100%; background: white; z-index: 1001; box-shadow: var(--shadow-lg); transition: right 0.35s cubic-bezier(0.16, 1, 0.3, 1); display: flex; flex-direction: column; }
+    .cart-drawer.active { right: 0; }
+    .drawer-header { padding: 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+    .drawer-body { padding: 20px; flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .cart-empty-state { text-align: center; padding: 40px 0; color: var(--text-muted); }
+    .cart-item-row { display: flex; gap: 12px; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--border-color); }
+    .cart-item-info { flex-grow: 1; }
+    .cart-item-title { font-weight: 600; font-size: 0.9rem; }
+    .cart-item-price { font-size: 0.85rem; color: var(--caramel-primary); font-weight: 700; }
+    .cart-qty-ctrl { display: flex; align-items: center; gap: 8px; }
+    .qty-btn { width: 26px; height: 26px; border-radius: 50%; background: var(--bg-warm); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; font-weight: 700; }
+    .drawer-footer { padding: 20px; border-top: 1px solid var(--border-color); background: var(--bg-cream); }
+    .drawer-total { display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: 700; margin-bottom: 16px; }
+    @media (max-width: 992px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .specials-grid { grid-template-columns: 1fr; }
+      .menu-grid { grid-template-columns: repeat(2, 1fr); }
+      .cake-grid { grid-template-columns: 1fr; }
+      .reviews-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+      .menu-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .gallery-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a href="#" class="brand-logo">🥐 Maison Miel <span>.</span></a>
+      <ul class="nav-links">
+        <li><a href="#hero">Beranda</a></li>
+        <li><a href="#specials">Spesial Hari Ini</a></li>
+        <li><a href="#menu">Menu</a></li>
+        <li><a href="#custom-cake">Kue Khusus</a></li>
+        <li><a href="#gallery">Galeri</a></li>
+        <li><a href="#reviews">Ulasan</a></li>
+        <li><a href="#contact">Kontak</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="cart-btn" onclick="toggleCart()">🛒 Pesanan <span class="cart-badge" id="cartCount">0</span></button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero" id="hero">
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <div class="hero-badge">✨ Roti Baru Dipanggang Setiap Pukul 06:30 Pagi</div>
+        <h1 class="hero-title">Kehangatan Roti Panggang & <em>Kopi Spesialti</em> di Maison Miel</h1>
+        <p class="hero-desc">Nikmati racikan pastri bermentega Prancis, roti sourdough fermentasi alami, kue artisanal mewah, serta seduhan biji kopi pilihan langsung dari pemanggang kami.</p>
+        <div class="hero-cta">
+          <a href="#menu" class="btn-primary">Lihat Menu Lengkap ➔</a>
+          <a href="#custom-cake" class="btn-secondary">Pesan Kue Khusus</a>
+        </div>
+      </div>
+      <div class="hero-image-wrap">
+        <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=80" alt="Fresh Bakery" class="hero-main-img">
+        <div class="hero-float-card">
+          <div style="font-size: 2rem;">🥖</div>
+          <div>
+            <div style="font-weight: 700; color: var(--espresso);">100% Organik & Alami</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Tanpa bahan pengawet sintesis</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="specials" style="background: white;">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Pilihan Terfavorit</span>
+        <h2 class="section-title">Menu Spesial Hari Ini</h2>
+        <p class="section-desc">Pilihan terbatas yang baru saja keluar dari oven dengan penawaran istimewa hari ini.</p>
+      </div>
+      <div class="specials-grid">
+        <div class="special-card">
+          <span class="card-badge-sale">DISKON 20%</span>
+          <div class="img-box"><img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=600&q=80" alt="Croissant" class="special-img"></div>
+          <div class="card-body">
+            <span class="card-category">Pastri Prancis</span>
+            <h3 class="card-title">Almond Butter Croissant</h3>
+            <p class="card-desc">Croissant berlapis renyah dengan isian krim almond manis dan taburan kacang almond panggang.</p>
+            <div class="card-footer">
+              <span class="current-price">Rp 28.000</span>
+              <button class="btn-add" onclick="addToCart('Almond Butter Croissant', 28000)">+ Tambah</button>
+            </div>
+          </div>
+        </div>
+        <div class="special-card">
+          <span class="card-badge-sale">BEST SELLER</span>
+          <div class="img-box"><img src="https://images.unsplash.com/photo-1586444248902-2f64eddc13df?auto=format&fit=crop&w=600&q=80" alt="Sourdough" class="special-img"></div>
+          <div class="card-body">
+            <span class="card-category">Roti Panggang</span>
+            <h3 class="card-title">Artisan Truffle Sourdough</h3>
+            <p class="card-desc">Sourdough fermentasi 36 jam dengan aroma minyak truffle dan kerak keemasan yang sempurna.</p>
+            <div class="card-footer">
+              <span class="current-price">Rp 45.000</span>
+              <button class="btn-add" onclick="addToCart('Artisan Truffle Sourdough', 45000)">+ Tambah</button>
+            </div>
+          </div>
+        </div>
+        <div class="special-card">
+          <span class="card-badge-sale">CHEF CHOICE</span>
+          <div class="img-box"><img src="https://images.unsplash.com/photo-1535141192574-5d4897c13136?auto=format&fit=crop&w=600&q=80" alt="Cake" class="special-img"></div>
+          <div class="card-body">
+            <span class="card-category">Kue & Tart</span>
+            <h3 class="card-title">Basque Burnt Cheesecake</h3>
+            <p class="card-desc">Cheesecake lumer lembut khas Basque dengan sentuhan karamel panggang yang menggoda selera.</p>
+            <div class="card-footer">
+              <span class="current-price">Rp 36.000</span>
+              <button class="btn-add" onclick="addToCart('Basque Burnt Cheesecake', 36000)">+ Tambah</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="menu">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Katalog Kami</span>
+        <h2 class="section-title">Menu Pilihan Maison Miel</h2>
+        <p class="section-desc">Pilih kategori untuk menjelajahi berbagai varian roti, pastri, kue, dan kopi spesialti kami.</p>
+      </div>
+      <div class="menu-tabs">
+        <button class="tab-btn active" onclick="filterMenu('all')">Semua Menu</button>
+        <button class="tab-btn" onclick="filterMenu('roti')">🥖 Roti Panggang</button>
+        <button class="tab-btn" onclick="filterMenu('pastri')">🥐 Pastri</button>
+        <button class="tab-btn" onclick="filterMenu('kue')">🍰 Kue & Tart</button>
+        <button class="tab-btn" onclick="filterMenu('kopi')">☕ Kopi Spesialti</button>
+      </div>
+      <div class="menu-grid" id="menuGrid">
+        <div class="menu-item" data-category="roti">
+          <img src="https://images.unsplash.com/photo-1549931319-a545dcf3bc73?auto=format&fit=crop&w=500&q=80" class="menu-item-img" alt="Ciabatta">
+          <div class="card-body">
+            <span class="card-category">Roti Panggang</span>
+            <h4 class="card-title">Rustic Olive Ciabatta</h4>
+            <p class="card-desc">Roti Italia berongga dengan zaitun hitam Kalamata.</p>
+            <div class="card-footer">
+              <span class="current-price">Rp 32.000</span>
+              <button class="btn-add" onclick="addToCart('Rustic Olive Ciabatta', 32000)">+ Tambah</button>
+            </div>
+          </div>
+        </div>
+        <div class="menu-item" data-category="pastri">
+          <img src="https://images.unsplash.com/photo-1530610476181-d83430b64dcd?auto=format&fit=crop&w=500&q=80" class="menu-item-img" alt="Pain au Chocolat">
+          <div class="card-body">
+            <span class="card-category">Pastri</span>
+            <h4 class="card-title">Pain au Chocolat</h4>
+            <p class="card-desc">Pastri gulung dengan cokelat hitam Belgia 70%.</p>
+            <div class="card-footer">
+              <span class="current-price">Rp 26.000</span>
+              <button class="btn-add" onclick="addToCart('Pain au Chocolat', 26000)">+ Tambah</button>
+            </div>
+          </div>
+        </div>
+        <div class="menu-item" data-category="kue">
+          <img src="https://images.unsplash.com/photo-1588195538326-c5b1e9f80a1b?auto=format&fit=crop&w=500&q=80" class="menu-item-img" alt="Red Velvet">
+          <div class="card-body">
+            <span class="card-category">Kue & Tart</span>
+            <h4 class="card-title">Red Velvet Cream Cake</h4>
+            <p class="card-desc">Kue sponge red velvet lembut dengan cream cheese lezat.</p>
+            <div class="card-footer">
+              <span class="current-price">Rp 38.000</span>
+              <button class="btn-add" onclick="addToCart('Red Velvet Cream Cake', 38000)">+ Tambah</button>
+            </div>
+          </div>
+        </div>
+        <div class="menu-item" data-category="kopi">
+          <img src="https://images.unsplash.com/photo-1517256064527-09c73fc73e38?auto=format&fit=crop&w=500&q=80" class="menu-item-img" alt="Caramel Latte">
+          <div class="card-body">
+            <span class="card-category">Kopi Spesialti</span>
+            <h4 class="card-title">Salted Caramel Latte</h4>
+            <p class="card-desc">Espresso Flores Bajawa dengan sirup caramel & sea salt.</p>
+            <div class="card-footer">
+              <span class="current-price">Rp 34.000</span>
+              <button class="btn-add" onclick="addToCart('Salted Caramel Latte', 34000)">+ Tambah</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container" id="custom-cake">
+    <div class="cake-section">
+      <div class="cake-grid">
+        <div class="cake-info">
+          <span class="section-tag">Custom Order</span>
+          <h3>Pesan Kue Khusus untuk Hari Istimewa Anda</h3>
+          <p>Rayakan ulang tahun, pernikahan, atau momen spesial bersama kue kreasi khusus dari Chef Patisserie Maison Miel.</p>
+          <ul class="cake-features">
+            <li>✨ Bahan premium tanpa pengawet sintesis</li>
+            <li>🎨 Desain dekorasi fleksibel & personal</li>
+            <li>🚚 Pengantaran aman berpendingin</li>
+          </ul>
+        </div>
+        <form class="cake-form" onsubmit="handleCakeOrder(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Nama Pemesan</label>
+              <input type="text" id="cakeName" class="form-control" placeholder="Nama Anda" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">No. WhatsApp</label>
+              <input type="tel" id="cakePhone" class="form-control" placeholder="08123456789" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Ukuran Kue</label>
+              <select id="cakeSize" class="form-select" required>
+                <option value="16cm (4-6 Porsi)">Diameter 16 cm (4-6 Porsi)</option>
+                <option value="20cm (8-12 Porsi)">Diameter 20 cm (8-12 Porsi)</option>
+                <option value="24cm (15-20 Porsi)">Diameter 24 cm (15-20 Porsi)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Pilihan Rasa</label>
+              <select id="cakeFlavor" class="form-select" required>
+                <option value="Belgian Dark Chocolate">Belgian Dark Chocolate</option>
+                <option value="Signature Red Velvet">Signature Red Velvet</option>
+                <option value="Earl Grey Lavender">Earl Grey Lavender</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tanggal Diambil / Dikirim</label>
+            <input type="date" id="cakeDate" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tulisan di Kue / Catatan</label>
+            <textarea id="cakeNotes" class="form-control" rows="2" placeholder="Contoh: 'Happy Birthday!'"></textarea>
+          </div>
+          <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">Kirim Permintaan Kue via WhatsApp ➔</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="gallery" style="background: white;">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Galeri Suasana</span>
+        <h2 class="section-title">Sudut Kehangatan Maison Miel</h2>
+        <p class="section-desc">Momen kelezatan yang diabadikan dari oven hingga cangkir kopi Anda.</p>
+      </div>
+      <div class="gallery-grid">
+        <div class="gallery-item"><img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80" alt="Baking"></div>
+        <div class="gallery-item"><img src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=600&q=80" alt="Coffee"></div>
+        <div class="gallery-item"><img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=600&q=80" alt="Croissant"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="reviews">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Testimoni</span>
+        <h2 class="section-title">Apa Kata Pengunjung Kami</h2>
+        <p class="section-desc">Kepuasan di setiap gigitan roti dan tegukan kopi.</p>
+      </div>
+      <div class="reviews-grid">
+        <div class="review-card">
+          <div class="stars">★★★★★</div>
+          <p class="review-text">"Croissant almond terenak di kota! Luarnya garing renyah dan bagian dalamnya buttery banget. Suasana kafe juga sangat nyaman."</p>
+          <div class="reviewer">
+            <div class="reviewer-avatar">AS</div>
+            <div>
+              <div class="reviewer-name">Anindya Saraswati</div>
+              <div class="reviewer-tag">Food Enthusiast</div>
+            </div>
+          </div>
+        </div>
+        <div class="review-card">
+          <div class="stars">★★★★★</div>
+          <p class="review-text">"Saya pesan custom cake untuk ulang tahun anak saya, dekorasinya presisi persis seperti yang saya mau. Sangat recommended!"</p>
+          <div class="reviewer">
+            <div class="reviewer-avatar">BW</div>
+            <div>
+              <div class="reviewer-name">Budi Wicaksono</div>
+              <div class="reviewer-tag">Verified Customer</div>
+            </div>
+          </div>
+        </div>
+        <div class="review-card">
+          <div class="stars">★★★★★</div>
+          <p class="review-text">"Cold brew kopi Flores-nya segar sekali berpadu sempurna dengan Truffle Sourdough yang baru keluar oven."</p>
+          <div class="reviewer">
+            <div class="reviewer-avatar">CL</div>
+            <div>
+              <div class="reviewer-name">Clara Lestari</div>
+              <div class="reviewer-tag">Coffee Lover</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer" id="contact">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3>Maison Miel <span>.</span></h3>
+          <p style="font-size: 0.9rem; color: #C7B5A7; margin-top: 10px;">Toko roti dan kafe kopi artisanal yang mengedepankan kualitas dan kehangatan pelayanan setiap hari.</p>
+        </div>
+        <div>
+          <h4>Jam Buka</h4>
+          <p style="font-size: 0.9rem; color: #C7B5A7; margin-top: 10px;">
+            Senin – Jumat: 07:00 – 21:00<br>
+            Sabtu – Minggu: 06:30 – 22:00
+          </p>
+        </div>
+        <div>
+          <h4>Navigasi</h4>
+          <ul class="footer-links" style="margin-top: 10px;">
+            <li><a href="#hero">Beranda</a></li>
+            <li><a href="#menu">Menu Kami</a></li>
+            <li><a href="#custom-cake">Pesan Kue Khusus</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Hubungi Kami</h4>
+          <p style="font-size: 0.9rem; color: #C7B5A7; margin-top: 10px;">
+            📍 Jl. Senopati No. 42, Kebayoran Baru<br>
+            📞 (021) 555-0199<br>
+            💬 WA: +62 812-3456-7890
+          </p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        &copy; 2026 Maison Miel Artisan Bakery & Cafe. Seluruh hak cipta dilindungi.
+      </div>
+    </div>
+  </footer>
+
+  <div class="cart-drawer-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+  <div class="cart-drawer" id="cartDrawer">
+    <div class="drawer-header">
+      <h3 style="font-size: 1.2rem;">Keranjang Belanja</h3>
+      <button onclick="toggleCart()" style="font-size: 1.5rem; background:none;">✕</button>
+    </div>
+    <div class="drawer-body" id="cartItems">
+      <div class="cart-empty-state">Keranjang Anda masih kosong.</div>
+    </div>
+    <div class="drawer-footer">
+      <div class="drawer-total">
+        <span>Total Pesanan:</span>
+        <span id="cartTotal" style="color: var(--caramel-primary);">Rp 0</span>
+      </div>
+      <button class="btn-primary" style="width: 100%; justify-content: center;" onclick="checkoutWhatsApp()">Checkout via WhatsApp ➔</button>
+    </div>
+  </div>
+
+  <script>
+    let cart = [];
+    function toggleCart() {
+      document.getElementById('cartDrawer').classList.toggle('active');
+      document.getElementById('cartOverlay').classList.toggle('active');
+    }
+    function addToCart(title, price) {
+      const existing = cart.find(item => item.title === title);
+      if (existing) { existing.qty += 1; } else { cart.push({ title, price, qty: 1 }); }
+      renderCart();
+      toggleCart();
+    }
+    function changeQty(index, delta) {
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) cart.splice(index, 1);
+      renderCart();
+    }
+    function renderCart() {
+      const cartContainer = document.getElementById('cartItems');
+      const cartCount = document.getElementById('cartCount');
+      const cartTotal = document.getElementById('cartTotal');
+      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+      const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      cartCount.innerText = totalItems;
+      cartTotal.innerText = 'Rp ' + totalPrice.toLocaleString('id-ID');
+      if (cart.length === 0) {
+        cartContainer.innerHTML = '<div class="cart-empty-state">Keranjang Anda masih kosong.</div>';
+        return;
+      }
+      let html = '';
+      cart.forEach((item, idx) => {
+        html += `
+          <div class="cart-item-row">
+            <div class="cart-item-info">
+              <div class="cart-item-title">${item.title}</div>
+              <div class="cart-item-price">Rp ${item.price.toLocaleString('id-ID')}</div>
+            </div>
+            <div class="cart-qty-ctrl">
+              <button class="qty-btn" onclick="changeQty(${idx}, -1)">-</button>
+              <span style="font-weight:600;">${item.qty}</span>
+              <button class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
+            </div>
+          </div>
+        `;
+      });
+      cartContainer.innerHTML = html;
+    }
+    function filterMenu(category) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      document.querySelectorAll('.menu-item').forEach(item => {
+        item.style.display = (category === 'all' || item.dataset.category === category) ? 'flex' : 'none';
+      });
+    }
+    function checkoutWhatsApp() {
+      if (cart.length === 0) return alert('Keranjang masih kosong!');
+      let msg = 'Halo Maison Miel, saya ingin memesan:%0A';
+      cart.forEach(i => { msg += `- ${i.title} (${i.qty}x) : Rp ${(i.price * i.qty).toLocaleString('id-ID')}%0A`; });
+      const total = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+      msg += `%0ATotal: Rp ${total.toLocaleString('id-ID')}%0AMohon konfirmasinya. Terima kasih!`;
+      window.open('https://wa.me/6281234567890?text=' + msg, '_blank');
+    }
+    function handleCakeOrder(e) {
+      e.preventDefault();
+      const name = document.getElementById('cakeName').value;
+      const phone = document.getElementById('cakePhone').value;
+      const size = document.getElementById('cakeSize').value;
+      const flavor = document.getElementById('cakeFlavor').value;
+      const date = document.getElementById('cakeDate').value;
+      const notes = document.getElementById('cakeNotes').value;
+      const msg = `Halo Maison Miel, pesan Custom Cake:%0ANama: ${name}%0AHP: ${phone}%0AUkuran: ${size}%0ARasa: ${flavor}%0ATanggal: ${date}%0ACatatan: ${notes}`;
+      window.open('https://wa.me/6281234567890?text=' + encodeURIComponent(msg), '_blank');
+    }
+  </script>
+</body>
+</html>

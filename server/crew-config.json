@@ -1,4 +1,4 @@
-{
+﻿{
     "agents":  [
                    {
                        "id":  "codex-lead",
@@ -42,7 +42,7 @@
                        "profile":  "numes",
                        "sandbox":  "workspace-write",
                        "seat":  5,
-                       "model":  "nvidia/nemotron-3-ultra-550b-a55b:free",
+                       "model":  "deepseek/deepseek-v4.1-flash:free",
                        "role":  "Tester \u0026 Verification"
                    }
                ]
